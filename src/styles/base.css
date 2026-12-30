@@ -1,0 +1,95 @@
+@view-transition { navigation: auto; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--header) + 1rem);
+  background: var(--white);
+}
+body {
+  margin: 0;
+  font: 400 var(--t-body) / 1.55 var(--body);
+  color: var(--ink);
+  background: var(--white);
+  font-variant-numeric: lining-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+/* The page holds still behind the menu and the enquiry panel. */
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
+img, svg, canvas, video { display: block; max-width: 100%; }
+img { height: auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+
+h1, h2, h3, .display {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+h3 { line-height: 1.12; letter-spacing: -0.01em; }
+p { text-wrap: pretty; }
+
+.h-hero { font-size: var(--t-hero); line-height: 0.94; letter-spacing: -0.03em; }
+.h-1 { font-size: var(--t-1); }
+.h-2 { font-size: var(--t-2); }
+.h-3 { font-size: var(--t-3); }
+.lead { font-size: var(--t-lead); line-height: 1.45; max-width: 34em; }
+.small { font-size: var(--t-small); }
+.quiet { color: var(--ink-2); }
+.on-dark { background: var(--canopy); color: var(--on-dark); }
+.on-dark .quiet { color: var(--on-dark-2); }
+
+.wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.section { padding-block: var(--section); }
+
+/* Buttons: one main look, one quiet look. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6em;
+  min-height: 3.25rem; padding: 0.7rem 1.7rem;
+  font-weight: 700; font-size: 1.0625rem; line-height: 1.15; text-decoration: none; text-align: center;
+  color: var(--white); background: var(--pod);
+  border: 1px solid var(--pod); border-radius: var(--radius);
+  transition: background-color var(--fast), border-color var(--fast), color var(--fast), transform var(--fast) var(--ease);
+}
+.btn:hover { background: var(--pod-2); border-color: var(--pod-2); }
+.btn:active { transform: scale(0.98); }
+.btn--light { background: var(--on-dark); border-color: var(--on-dark); color: var(--canopy); }
+.btn--light:hover { background: var(--white); border-color: var(--white); }
+.btn--line { background: transparent; border-color: currentColor; color: inherit; }
+.btn--line:hover { background: var(--canopy); border-color: var(--canopy); color: var(--on-dark); }
+.on-dark .btn--line:hover { background: var(--on-dark); border-color: var(--on-dark); color: var(--canopy); }
+.link { font-weight: 700; text-decoration: underline; }
+.link:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 3px solid var(--pod); outline-offset: 3px; border-radius: 2px; }
+.on-dark :focus-visible, .on-photo :focus-visible { outline-color: var(--on-dark); }
+
+/* The eave: the scalloped fascia board under the lodge's tile roofs. Used sparingly. */
+.eave {
+  height: 14px; color: var(--canopy); background: currentColor;
+  -webkit-mask: radial-gradient(circle at 10px 0, #000 9.5px, transparent 10px) repeat-x 0 0 / 20px 14px;
+  mask: radial-gradient(circle at 10px 0, #000 9.5px, transparent 10px) repeat-x 0 0 / 20px 14px;
+}
+
+.photo { position: relative; overflow: hidden; background: var(--mist); }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; left: 1rem; top: -5rem; z-index: 200; }
+.skip:focus { top: 1rem; }
+
+/* One quiet entrance, only for elements that opt in and only with JS running. */
+.js [data-rise] { opacity: 0; transform: translateY(18px); transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
+.js [data-rise].in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .js [data-rise] { opacity: 1; transform: none; }
+}

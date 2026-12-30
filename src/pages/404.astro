@@ -1,0 +1,21 @@
+---
+import { withBase } from '../data/paths';
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+---
+<Base title="Page not found | The Planters Lodge" description="This page does not exist.">
+  <section class="lost on-photo" data-hero>
+    <Photo name="dsc00446" alt="The estate drive at night, lit by low lamps between the trees" eager ratio="auto" class="bg" />
+    <div class="wrap words">
+      <h1 class="h-hero">Wrong turn.</h1>
+      <p class="lead">There is nothing down this path. The lamps lead back to the house.</p>
+      <a class="btn btn--light" href={withBase('/')}>Go to the lodge</a>
+    </div>
+  </section>
+</Base>
+<style>
+  .lost { position: relative; min-height: 100svh; display: grid; align-items: end; color: var(--on-dark); background: var(--canopy); }
+  .lost :global(.bg) { position: absolute; inset: 0; }
+  .lost :global(.bg img) { filter: brightness(0.6); }
+  .words { position: relative; display: grid; gap: 1.4rem; justify-items: start; padding-bottom: clamp(3rem, 8vw, 6rem); }
+</style>

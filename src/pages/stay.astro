@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Crop3D from '../components/Crop3D.astro';
+import Collection from '../components/stay/Collection.astro';
+import { enquireHref } from '../data/site';
+import { cocoa, coffee, withEveryStay, goodToKnow } from '../data/stays';
+---
+<Base
+  title="Stay: suites and whole bungalows | The Planters Lodge, Wayanad"
+  description="Two bungalows on a 100-acre cocoa and coffee estate in Wayanad. Take one of four suites, or a whole bungalow for up to 14 guests. Breakfast is included."
+  image="stay"
+>
+  <section class="open on-photo" data-hero>
+    <Photo name="dsc00434" alt="Two lamp-lit doors on the veranda of the tiled bungalow at night" eager class="bg" at="50% 100%" />
+    <div class="wrap words">
+      <h1 class="h-hero">Take a room, <br />or the whole bungalow.</h1>
+      <div class="row">
+        <p class="lead">Four suites can be booked one at a time. Both bungalows can be yours alone, for up to 14 guests each.</p>
+        <a class="btn btn--light" href={enquireHref()} data-enquire>Plan your stay</a>
+      </div>
+    </div>
+  </section>
+
+  <Collection collection={cocoa} sizes="(max-width: 960px) 100vw, 64vw" />
+  <div class="between"><Crop3D kind="cherry" label="A coffee sprig with a cluster of ripe cherries" class="sprig" /></div>
+  <Collection collection={coffee} sizes="(max-width: 960px) 100vw, 52vw" />
+
+  <section class="know" id="know">
+    <div class="wrap cols">
+      <Photo name="dsc00031" alt="The infinity pool between the trees, seen through leaves" class="tall" sizes="(max-width: 960px) 100vw, 30vw" />
+      <div class="with">
+        <h2 class="h-2">With every stay</h2>
+        <ul>{withEveryStay.map((t) => <li>{t}</li>)}</ul>
+      </div>
+      <div class="good">
+        <h2 class="h-2">Good to know</h2>
+        <dl>{goodToKnow.map(([t, v]) => <div><dt>{t}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .open { position: relative; min-height: max(75svh, 34rem); padding-top: calc(var(--header) + 5rem); display: flex; align-items: flex-end; color: var(--on-dark); background: var(--canopy); overflow: hidden; }
+  .open :global(.bg) { position: absolute; inset: 0; aspect-ratio: auto !important; }
+  /* A real darkening of the photo: behind the header and from the words down, so the lit doors keep their light. */
+  .open :global(.bg)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(9 16 11 / 0.62), rgb(9 16 11 / 0.55) 3.75rem, transparent 8rem); }
+  .words::before { content: ''; position: absolute; inset: -4rem 0 0; left: calc(50% - 50vw); right: calc(50% - 50vw); z-index: -1; background: linear-gradient(transparent, rgb(9 16 11 / 0.2) 1.5rem, rgb(9 16 11 / var(--mid-shade)) 4.25rem, rgb(9 16 11 / 0.62) 60%, rgb(9 16 11 / 0.75)); }
+  @media (min-width: 1600px) { .open :global(.bg img) { object-position: 50% 84% !important; } }
+  .words { --mid-shade: 0.62; position: relative; z-index: 1; padding-block: 0 clamp(2rem, 4vw, 3.25rem); }
+  .row { display: flex; align-items: center; gap: 1.5rem clamp(2rem, 4vw, 4rem); margin-top: clamp(1.25rem, 2vw, 1.75rem); }
+  .row .lead { max-width: 31em; }
+  .row .btn { flex: none; }
+
+  /* The coffee sprig hangs over the line where one collection ends and the next begins. */
+  .between { position: relative; z-index: 2; height: 0; pointer-events: none; }
+  .between :global(.sprig) { position: absolute; left: 47%; top: 0; width: clamp(17rem, 26vw, 25rem); transform: translateY(-46%); pointer-events: auto; }
+
+  .know { background: var(--white); }
+  .cols { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 0.95fr) minmax(0, 1.18fr); gap: clamp(2rem, 4.5vw, 5rem); }
+  .with, .good { padding-block: var(--section); }
+  .cols :global(.tall) { aspect-ratio: auto !important; height: 100%; margin-left: calc(-1 * max(var(--gutter), (100vw - var(--max)) / 2)); }
+  .cols :global(.tall img) { position: absolute; inset: 0; }
+  .cols h2 { margin-bottom: 1.4rem; }
+  li { padding-block: 0.62rem; border-top: 1px solid var(--line); line-height: 1.35; }
+  .good dl > div { display: grid; grid-template-columns: 8.5rem 1fr; gap: 1rem; padding-block: 0.62rem; border-top: 1px solid var(--line); line-height: 1.35; }
+  dt { color: var(--ink-2); }
+
+  /* On narrower screens the first line sits against the lit wall itself. */
+  @media (min-width: 1600px) { .words { --mid-shade: 0.7; } }
+  @media (max-width: 1240px) { .words { --mid-shade: 0.82; } }
+  @media (min-width: 360px) and (max-width: 960px) { .words { --mid-shade: 0.62; } }
+  @media (max-width: 1240px) { .between :global(.sprig) { transform: translateY(-38%); } }
+  @media (max-width: 960px) {
+    .between :global(.sprig) { left: auto; right: 0.5rem; width: 15rem; transform: translateY(-50%); }
+  }
+  @media (max-width: 960px) {
+    .cols { grid-template-columns: 1fr 1.15fr; row-gap: 0; }
+    .cols :global(.tall) { grid-column: 1 / -1; height: auto; aspect-ratio: 5 / 2 !important; margin-inline: calc(-1 * var(--gutter)); }
+    .cols :global(.tall img) { object-position: 50% 78%; }
+    .good dl > div { grid-template-columns: 6.25rem 1fr; }
+  }
+  @media (max-width: 620px) {
+    .row { flex-direction: column; align-items: stretch; }
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .cols :global(.tall) { aspect-ratio: 5 / 4 !important; }
+    .with { padding-bottom: 2rem; }
+    .good { padding-top: 1rem; }
+  }
+</style>

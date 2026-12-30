@@ -1,0 +1,51 @@
+:root {
+  /* Colour. Each one means one thing. */
+  --canopy: #10281d;      /* the estate: header, footer, dark grounds (from the lodge's own logo) */
+  --canopy-2: #1b3a2b;    /* raised surface on canopy */
+  --pod: #5e1729;         /* cocoa pod: what is chosen, main button, Cocoa Collection */
+  --pod-2: #7a2338;       /* pod, hovered */
+  --pod-tint: #f1e9e6;
+  --roast: #3d2a1c;       /* coffee: Coffee Collection */
+  --roast-tint: #ece6df;
+  --brass: #c39a58;       /* lines, marks and small headings on canopy only */
+  --brass-ink: #785720;   /* the same brass, dark enough to read on white */
+  --mist: #e7ece7;        /* quiet ground */
+  --white: #fcfdfb;       /* page ground */
+  --ink: #15211b;         /* text */
+  --ink-2: #4a574f;       /* secondary text */
+  --on-dark: #f2f5ef;
+  --on-dark-2: #b9c6bc;
+  --line: #cdd6cf;
+  --line-dark: #35523f;
+
+  /* Type */
+  --display: 'Sorts Mill Goudy', 'Goudy Old Style', Georgia, serif;
+  --body: 'Alegreya Sans', 'Gill Sans', 'Segoe UI', sans-serif;
+  --mal: 'Noto Serif Malayalam', serif;
+
+  --t-hero: clamp(3.1rem, 1.5rem + 5.6vw, 7.25rem);
+  --t-1: clamp(2.4rem, 1.5rem + 3.7vw, 5rem);
+  --t-2: clamp(1.75rem, 1.35rem + 1.7vw, 2.9rem);
+  --t-3: clamp(1.3rem, 1.18rem + 0.5vw, 1.6rem);
+  --t-lead: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --t-body: 1.125rem;
+  --t-small: 1rem;
+
+  /* Space */
+  --gutter: clamp(1.25rem, 4.5vw, 5rem);
+  --section: clamp(4rem, 8.5vw, 8.5rem);
+  --max: 90rem;
+  --header: 5rem;
+
+  /* Movement */
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --fast: 180ms;
+  --mid: 420ms;
+  --slow: 900ms;
+
+  --radius: 3px;
+}
+
+@media (max-width: 760px) {
+  :root { --header: 4.25rem; }
+}

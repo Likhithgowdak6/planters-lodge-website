@@ -1,0 +1,43 @@
+---
+import Photo from '../Photo.astro';
+import { enquireHref } from '../../data/site';
+---
+<section class="open on-photo" data-hero>
+  <Photo name="dsc00386" alt="A bare mountain peak in the last light, seen from the estate through dark trees and bamboo" sizes="(max-width: 760px) 150vw, 100vw" eager class="view" />
+  <div class="wrap words">
+    <h1>A hundred acres, then dinner.</h1>
+    <div class="next">
+      <p class="lead">A cocoa and coffee estate, a pool among the trees, and a kitchen that cooks when you ask.</p>
+      <a class="btn btn--light" href={enquireHref()} data-enquire>Plan your stay</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .open { position: relative; display: grid; align-items: end; height: 78svh; min-height: 33rem; max-height: 60rem; overflow: hidden; color: var(--on-dark); background: var(--canopy); }
+  .open :global(.view) { position: absolute; inset: 0; aspect-ratio: auto !important; }
+  .open :global(.view img) { object-position: 50% 82%; filter: brightness(0.92); }
+  /* Darkens the sky behind the links and the leaves behind the words; the peak keeps its own light. */
+  .open :global(.view)::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      linear-gradient(to bottom, rgb(9 22 16 / 0.7), rgb(9 22 16 / 0.58) 4.5rem, rgb(9 22 16 / 0.24) 9.5rem, rgb(9 22 16 / 0.07) 14rem, transparent 18rem),
+      linear-gradient(to top, rgb(9 22 16 / 0.8), rgb(9 22 16 / 0.62) 32%, rgb(9 22 16 / 0.36) 46%, transparent 62%);
+  }
+  .words { position: relative; display: grid; grid-template-columns: 1fr minmax(16rem, 23rem); gap: 1.5rem clamp(2rem, 5vw, 5rem); align-items: end; padding-bottom: clamp(2rem, 4.6vw, 4.25rem); }
+  h1 { font-size: min(var(--t-hero), 13vw); line-height: 0.92; letter-spacing: -0.035em; margin-left: -0.03em; max-width: 7.4em; }
+  .next { display: grid; gap: 1.4rem; justify-items: start; padding-bottom: 0.4rem; }
+  .lead { text-wrap: balance; }
+  @media (max-width: 900px) {
+    .words { grid-template-columns: 1fr; }
+    /* The photo stops short of the bottom and fades into the ground, which lifts the peak clear of the words. */
+    .open { background: rgb(9 22 16); min-height: 35rem; }
+    .open :global(.view) { inset: 0 0 15%; }
+    .open :global(.view img) { object-position: 47% 74%; }
+    .open :global(.view)::after {
+      background:
+        linear-gradient(to bottom, rgb(9 22 16 / 0.7), rgb(9 22 16 / 0.58) 4.5rem, rgb(9 22 16 / 0.24) 9.5rem, rgb(9 22 16 / 0.07) 14rem, transparent 18rem),
+        linear-gradient(to top, rgb(9 22 16), rgb(9 22 16 / 0.8) 22%, rgb(9 22 16 / 0.6) 42%, rgb(9 22 16 / 0.28) 52%, transparent 62%);
+    }
+  }
+</style>

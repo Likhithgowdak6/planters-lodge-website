@@ -1,0 +1,21 @@
+---
+import logo from '../data/logo.json';
+
+interface Props { tone?: 'dark' | 'light'; layout?: 'full' | 'line'; class?: string }
+// The lodge's own logo, traced from the client's file. tone = the ground it sits on.
+// "line" is the wide header version: the mark beside the name.
+const { tone = 'dark', layout = 'full', class: cls } = Astro.props;
+const brass = tone === 'dark' ? '#d9b374' : '#8f6a35';
+const name = tone === 'dark' ? '#f2f5ef' : '#1c2b1f';
+---
+{layout === 'full' ? (
+  <svg class={cls} viewBox="0 0 825 372" role="img" aria-label="The Planters Lodge, Wayanad">
+    <g fill={brass}><path d={logo.mark} /><path d={logo.the} /><path d={logo.way} /></g>
+    <path fill={name} d={logo.name} />
+  </svg>
+) : (
+  <svg class={cls} viewBox="0 0 980 114" role="img" aria-label="The Planters Lodge">
+    <path fill={brass} stroke={brass} stroke-width="1.5" transform="translate(-330 3)" d={logo.mark} />
+    <path fill={name} transform="translate(157 -208)" d={logo.name} />
+  </svg>
+)}

@@ -1,0 +1,45 @@
+/* On paper: dark words on white, photographs above their words, every stay and the whole menu. */
+@media print {
+  @page { margin: 14mm; }
+  :root { --on-dark: #1b2a22; --on-dark-2: #46544b; --section: 1.5rem; --t-hero: 2.6rem; --t-1: 2rem; }
+  .skip, [data-bar], dialog, .btn, .eave, .shade, .leaves, .thumbs, .top .links, .top .menu, [data-menu] :is(.tabs, .pick), [data-tabs], .go, .between { display: none !important; }
+  .top { position: static !important; }
+  .top svg, footer svg { filter: brightness(0.45); }
+  .top::before { display: none !important; }
+  .on-dark, .on-photo { background: none !important; color: var(--ink) !important; }
+  .js [data-rise] { opacity: 1 !important; transform: none !important; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  figure, li, .photo { break-inside: avoid; }
+
+  .on-photo { display: block !important; height: auto !important; min-height: 0 !important; padding: 0 !important; }
+  .on-photo > .photo { position: static !important; height: 8cm !important; }
+  .on-photo .photo::after, .on-photo .words::before { display: none !important; }
+  .on-photo .words { position: static !important; padding-block: 1rem !important; opacity: 1 !important; transform: none !important; }
+
+  [data-descent] .stage { position: static !important; height: auto !important; overflow: visible !important; }
+  [data-descent] :is(.first, .land) { position: static !important; height: auto !important; min-height: 0 !important; opacity: 1 !important; overflow: visible !important; }
+  [data-descent] .roof { display: none !important; }
+  [data-descent] :is(.above, .front) { position: static !important; width: 100% !important; height: 8cm !important; object-fit: cover; transform: none !important; }
+  [data-descent] .line { position: static !important; padding-block: 0.75rem !important; opacity: 1 !important; transform: none !important; }
+
+  [data-collection] .grid { display: block !important; }
+  [data-collection] .stay { display: grid !important; grid-template: auto / 7cm 1fr !important; column-gap: 1.5rem; align-items: start; margin-top: 1.25rem !important; break-inside: avoid; }
+  [data-collection] .stay .show { grid-area: 1 / 1 !important; }
+  [data-collection] .stay .tell { grid-area: 1 / 2 !important; }
+  [data-collection] figcaption { padding: 0 !important; }
+  [data-collection] .stay :is(.tell, .show) { opacity: 1 !important; visibility: visible !important; margin: 0.75rem 0 !important; }
+  [data-collection] .stay .dup { position: static !important; width: auto !important; height: auto !important; clip-path: none !important; }
+  [data-collection] figure:not(.on) { display: none !important; }
+  [data-collection] figure .photo { aspect-ratio: auto !important; height: 5.5cm; }
+
+  [data-strip] { overflow: visible !important; }
+  [data-strip] ol { flex-wrap: wrap; width: auto !important; padding: 0 !important; }
+  [data-strip] li { width: 17.5% !important; }
+  [data-strip] li .photo { height: 4cm !important; }
+
+  [data-menu] { display: block !important; margin: 1rem 0 !important; padding: 0 !important; }
+  [data-menu] .panels { display: block !important; }
+  [data-menu] .panel { display: block !important; visibility: visible !important; columns: 2; column-gap: 2.5rem !important; }
+  [data-menu] .col { display: block !important; }
+  [data-menu] .cat { display: block !important; margin-bottom: 1rem; }
+}

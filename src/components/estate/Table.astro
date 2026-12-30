@@ -1,0 +1,171 @@
+---
+import '@fontsource/alegreya-sans/latin-ext-400.css'; // holds the rupee sign
+import Photo from '../Photo.astro';
+import { menu, spreads } from '../../data/menu';
+import { waLink } from '../../data/site';
+
+const cat = Object.fromEntries(menu.map((c) => [c.id, c]));
+const rs = (n: number) => `<span class="rs">₹</span>${n.toLocaleString('en-IN')}`;
+---
+<section class="on-dark table" id="table" aria-labelledby="table-h">
+  <div class="wrap lead-in">
+    <div class="say">
+      <h2 class="h-1" id="table-h">Tell the kitchen early</h2>
+      <p class="lead">Breakfast comes with your stay. Lunch and dinner are Malabar cooking: porotta and pathiri, curries, biriyani, and mandi by the half or the full.</p>
+    </div>
+    <Photo name="dsc00493" alt="White plates with a blue leaf border on a yellow checked cloth, a glass turned down beside them" sizes="(max-width: 760px) 100vw, 46vw" at="70% 60%" class="big" />
+    <Photo name="dsc00503" alt="The dining room, one long table laid for dinner under a hanging bulb" sizes="(max-width: 760px) 40vw, 24vw" at="50% 40%" class="slim" />
+  </div>
+
+  <div class="wrap">
+    <div class="card" data-menu>
+      <h3 class="title" id="card-h">À la carte</h3>
+
+      <div class="tabs" role="tablist" aria-label="Menu" aria-orientation="vertical">
+        {spreads.map((s, i) => (
+          <button type="button" role="tab" id={`t-${s.id}`} aria-controls={`p-${s.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{s.name}</button>
+        ))}
+      </div>
+      <label class="pick">
+        <span>Show</span>
+        <select>
+          {spreads.map((s) => [...s.left, ...s.right].map((id) => <option value={id}>{cat[id].name}</option>))}
+        </select>
+      </label>
+
+      <div class="panels">
+        {spreads.map((s, i) => (
+          <div class:list={['panel', { on: i === 0 }]} id={`p-${s.id}`} data-spread>
+            {[s.left, s.right].map((side, j) => (
+              <div class="col">
+                {side.map((id, k) => (
+                  <section class:list={['cat', { now: i === 0 && j === 0 && k === 0 }]} data-cat={id} aria-labelledby={`c-${id}`}>
+                    <h4 id={`c-${id}`}>{cat[id].name}</h4>
+                    <ul>
+                      {cat[id].dishes.map(([name, p]) => (
+                        <li>
+                          <span class="dish">{name}</span>
+                          {typeof p === 'object'
+                            ? <span class="price"><span class="part"><span class="size">Full</span> <span set:html={rs(p.full)} /></span>{' '}<span class="part"><span class="size">Half</span> <span set:html={rs(p.half)} /></span></span>
+                            : p === 'MP' ? <span class="price"><abbr title="Market price">MP</abbr></span> : <span class="price"><span set:html={rs(p)} /></span>}
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div class="foot">
+        <p>Everything is made to order, so allow about two hours. Prices are in rupees with tax included. MP is market price.</p>
+        <a class="btn" href={waLink('Hello Planters Lodge, I would like to order food.')} target="_blank" rel="noopener">Order on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .table { padding-bottom: var(--section); overflow: clip; }
+  .lead-in { display: grid; grid-template-columns: minmax(17rem, 25rem) 1fr 0.5fr; column-gap: clamp(0.75rem, 1.4vw, 1.4rem); padding-right: 0; max-width: none; padding-left: max(var(--gutter), calc((100% - var(--max)) / 2)); }
+  .say { align-self: center; display: grid; gap: 1.4rem; padding-block: 4rem 9rem; padding-right: clamp(1.5rem, 3.5vw, 3.5rem); }
+  .lead-in :global(.photo) { aspect-ratio: auto !important; height: clamp(30rem, 74svh, 44rem); }
+
+  /* The lodge's printed card, laid over the edge of the table photograph. */
+  .card { position: relative; margin-top: -6.5rem; background: var(--white); color: var(--ink); padding: clamp(1.5rem, 3.6vw, 3.5rem); display: grid; grid-template-columns: minmax(14rem, 17.5rem) 1fr; grid-template-rows: auto 1fr auto; column-gap: clamp(2rem, 4.5vw, 4.5rem); }
+  .title { font-size: var(--t-2); font-style: italic; color: var(--brass-ink); margin-bottom: 1.1rem; }
+  .panels { grid-column: 2; grid-row: 1 / -1; display: grid; gap: 3rem; }
+  .panel { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(1.75rem, 3.4vw, 3.4rem); align-content: start; }
+  .col { display: grid; gap: 1.9rem; align-content: start; }
+  .cat h4 { font: 400 var(--t-3)/1.2 var(--display); color: var(--ink); padding-bottom: 0.45rem; margin-bottom: 0.35rem; border-bottom: 1px solid #b08a4c; }
+  .cat li { display: flex; align-items: baseline; gap: 0.5rem; padding-block: 0.27rem; line-height: 1.35; }
+  .dish { display: flex; flex: 1; align-items: baseline; gap: 0.5rem; }
+  .dish::after { content: ''; flex: 1; min-width: 0.75rem; border-bottom: 1px dotted #9aa79d; }
+  .price { display: flex; gap: 0.9rem; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+  .part { display: flex; justify-content: space-between; min-width: 4.9rem; gap: 0.4rem; }
+  .part + .part { min-width: 4.35rem; }
+  .size { color: var(--ink-2); }
+  /* The rupee sign is drawn small for old-style figures; this brings it up to the lining ones. */
+  .price :global(.rs) { font-size: 1.16em; line-height: 0; margin-right: 0.04em; }
+  .card :focus-visible { outline-color: var(--pod); }
+  abbr { text-decoration: none; }
+  .foot { display: grid; gap: 1.1rem; justify-items: start; align-self: end; }
+  .foot p { color: var(--ink-2); font-size: var(--t-small); line-height: 1.45; }
+
+  .tabs, .pick { display: none; }
+  :global(.js) .tabs { display: grid; align-content: start; justify-items: start; margin-bottom: 2rem; }
+  .tabs button { border: 0; background: none; padding: 0.5rem 0; min-height: 44px; text-align: left; white-space: pre; font: 400 var(--t-3)/1.12 var(--display); letter-spacing: -0.01em; color: var(--ink-2); transition: color var(--fast); }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected='true'] { color: var(--pod); font-style: italic; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+
+  /* All spreads share one cell, so the card always keeps the height of the longest. */
+  :global(.js) .panels { gap: 0; }
+  :global(.js) .panel { grid-area: 1 / 1; }
+  :global(.js) .panel:not(.on) { visibility: hidden; }
+
+  @media (max-width: 1340px) {
+    .card { grid-template-columns: 13.25rem 1fr; }
+    .price { gap: 0.6rem; }
+  }
+  @media (max-width: 1160px) {
+    .card { grid-template-columns: 1fr; grid-template-rows: none; }
+    .panels { grid-column: 1; grid-row: auto; }
+    .panel { grid-template-columns: 1fr; gap: 1.9rem; }
+    :global(.js) .tabs { display: none; }
+    :global(.js) .pick { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.9rem; margin-bottom: 1.6rem; }
+    .pick select { min-height: 3.1rem; width: 100%; padding: 0.5rem 0.75rem; font: 400 1.3rem/1.2 var(--display); color: var(--pod); background: var(--white); border: 1px solid #7d8a81; border-radius: var(--radius); }
+    :global(.js) .panel:not(.on), :global(.js) .cat:not(.now) { display: none; }
+    :global(.js) .panel, :global(.js) .col { gap: 0; }
+    .cat li { padding-block: 0.42rem; }
+    .foot { margin-top: 1.75rem; }
+  }
+  @media (max-width: 900px) {
+    .lead-in { grid-template-columns: 1.7fr 1fr; padding-inline: 0; row-gap: 2.25rem; }
+    .say { grid-column: 1 / -1; padding: clamp(4rem, 8.5vw, 8.5rem) var(--gutter) 0; }
+    .lead-in :global(.photo) { height: clamp(21rem, 60vw, 32rem); }
+    .card { margin-top: -3.5rem; }
+  }
+  @media (max-width: 760px) {
+    .card { margin-inline: calc(var(--gutter) * -0.4); }
+    .foot .btn { width: 100%; }
+  }
+  /* On the smallest phones the two portions go under the dish. */
+  @media (max-width: 359px) {
+    .cat li:has(.part) { flex-wrap: wrap; gap: 0.1rem 0; }
+    .cat li:has(.part) .dish { flex-basis: 100%; }
+    .cat li:has(.part) .dish::after { display: none; }
+  }
+</style>
+
+<script>
+  const card = document.querySelector<HTMLElement>('[data-menu]')!;
+  const tabs = [...card.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  const panels = [...card.querySelectorAll<HTMLElement>('[data-spread]')];
+  const cats = [...card.querySelectorAll<HTMLElement>('[data-cat]')];
+  const pick = card.querySelector('select')!;
+  // The tab roles are only true once the script can work them.
+  panels.forEach((p, i) => { p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', tabs[i].id); });
+
+  const show = (i: number, id?: string) => {
+    tabs.forEach((t, n) => { t.setAttribute('aria-selected', String(n === i)); t.tabIndex = n === i ? 0 : -1; });
+    panels.forEach((p, n) => p.classList.toggle('on', n === i));
+    const now = id ?? panels[i].querySelector<HTMLElement>('[data-cat]')!.dataset.cat!;
+    cats.forEach((c) => c.classList.toggle('now', c.dataset.cat === now));
+    pick.value = now;
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(i));
+    t.addEventListener('keydown', (e) => {
+      const n = tabs.length;
+      const go: Record<string, number> = { ArrowDown: (i + 1) % n, ArrowRight: (i + 1) % n, ArrowUp: (i - 1 + n) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 };
+      if (!(e.key in go)) return;
+      e.preventDefault();
+      show(go[e.key]); tabs[go[e.key]].focus();
+    });
+  });
+  const picked = () => show(panels.findIndex((p) => p.querySelector(`[data-cat="${pick.value}"]`)), pick.value);
+  pick.addEventListener('change', picked);
+  picked(); // the browser may bring back an earlier choice after a reload
+</script>

@@ -1,0 +1,64 @@
+---
+import { withBase } from '../../data/paths';
+import Photo from '../Photo.astro';
+import { site } from '../../data/site';
+
+const map = 'https://www.google.com/maps/search/?api=1&query=11.590027%2C76.0644981';
+const asked = [
+  ['When can we arrive, and when do we leave?', 'Arrive from two in the afternoon until eleven at night. Leave by eleven in the morning. Bring a government photo ID: Aadhaar, passport or driving licence.'],
+  ['Can you fetch us from the airport?', 'Yes, at extra cost. Ask when you send your dates. If you drive, parking on the estate is free.'],
+  ['What should we pack?', 'Closed shoes for the paths. There are trees on every side, so expect insects outside, and leeches when it rains.'],
+];
+---
+<section class="here" id="here" aria-labelledby="here-h">
+  <Photo name="dsc00281" alt="The open estate gate and the earth drive climbing under the trees, with small lamps along one side" sizes="(max-width: 760px) 100vw, 42vw" at="50% 60%" class="gate" />
+  <div class="tell">
+    <h2 class="h-1" id="here-h">In at the gate, up the drive</h2>
+    <address>
+      The Planters Lodge<br />
+      Verdure Cocoa Camps Road, Silver Hills<br />
+      Kalpetta, Wayanad 673123, Kerala
+    </address>
+    <p class="do">
+      <a class="btn btn--line" href={map} target="_blank" rel="noopener">Open in Google Maps</a>
+      <a class="link" href={`tel:${site.tel}`}>{site.phone}</a>
+    </p>
+    <p class="quiet">Calicut airport is about 70 km away, Kannur airport about 95 km, and Pookode Lake about 9 km.</p>
+    <div class="asked">
+      {asked.map(([q, a]) => (
+        <details>
+          <summary><h3>{q}</h3></summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </div>
+    <a class="link more" href={withBase('/stay#know')}>More in Good to know</a>
+  </div>
+</section>
+
+<style>
+  .here { display: grid; grid-template-columns: 42fr 58fr; }
+  .here :global(.gate) { aspect-ratio: auto !important; height: 100%; min-height: 100%; position: relative; }
+  .here :global(.gate img) { position: absolute; inset: 0; }
+  .tell { padding: var(--section) max(var(--gutter), calc((100vw - var(--max)) / 2)) var(--section) clamp(2rem, 7.5vw, 8rem); }
+  h2 { max-width: 9em; }
+  address { font-style: normal; font-size: var(--t-lead); line-height: 1.45; margin-top: 1.5rem; }
+  .do { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.75rem; margin: 1.5rem 0 1.1rem; }
+  .do .link { padding: 0.6rem 0; }
+  .asked { margin-top: clamp(2rem, 3.4vw, 3.25rem); border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.85rem 0; min-height: 44px; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary h3 { font-size: var(--t-3); }
+  summary:hover h3 { color: var(--pod); }
+  /* A plus that loses its upright when open. */
+  summary::after { content: ''; flex: none; width: 15px; height: 15px; align-self: center; background: linear-gradient(var(--pod) 0 0) center / 100% 1.5px no-repeat, linear-gradient(var(--pod) 0 0) center / 1.5px 100% no-repeat; }
+  details[open] summary::after { background-size: 100% 1.5px, 0 0; }
+  details p { max-width: 34em; padding: 0 2.5rem 1.15rem 0; color: var(--ink-2); }
+  .more { display: inline-block; margin-top: 1rem; padding: 0.6rem 0; }
+  @media (max-width: 760px) {
+    .here { grid-template-columns: 1fr; }
+    .here :global(.gate) { height: auto; min-height: 0; aspect-ratio: 4/5 !important; }
+    .tell { padding: 2.75rem var(--gutter) var(--section); }
+  }
+</style>

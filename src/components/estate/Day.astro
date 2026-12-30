@@ -1,0 +1,126 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Photo from '../Photo.astro';
+
+/** ratio = width for one unit of height, on wide screens and on phones */
+type Shot = { name: ComponentProps<typeof Photo>['name']; when: string; say: string; alt: string; wide: number; phone: number; at?: string; id?: string };
+const day: Shot[] = [
+  { name: 'dsc00007', when: 'Morning', say: 'The path through the trees is an easy walk. Go while the grass is still wet.', alt: 'A guest walking away down a grass path under tall trees, early sun on the leaves', wide: 0.72, phone: 0.68 },
+  { name: 'dsc09904', when: 'Late morning', say: 'Two cane chairs on the veranda, and a second coffee.', alt: 'Two cane chairs side by side in the sun, in front of wooden veranda doors', wide: 0.66, phone: 0.68, at: '56% 50%' },
+  { name: 'dsc00025', when: 'Afternoon', say: 'The pool, with the forest standing round it. Everyone on the estate shares it.', alt: 'The long blue pool with stone paving and trees on every side', wide: 1.5, phone: 0.8, at: '46% 50%', id: 'pool' },
+  { name: 'dsc00318', when: 'Evening', say: 'Low sun comes in behind the bamboo. The white swing is the seat to have.', alt: 'A white garden swing on the lawn beside tall bamboo, low sun behind it', wide: 0.75, phone: 0.7 },
+  { name: 'dsc00446', when: 'Night', say: 'The lamps come on along the drive, and you walk home by them.', alt: 'A dirt drive through dark trees, lit by a row of small lamps', wide: 1.24, phone: 0.82, at: '100% 50%' },
+];
+---
+<section class="section day" aria-labelledby="day-h">
+  <div class="wrap top">
+    <h2 class="h-1" id="day-h">From first light to lamps</h2>
+    <div class="go" hidden>
+      <button class="btn btn--line" type="button" data-go="-1">Earlier</button>
+      <button class="btn btn--line" type="button" data-go="1">Later</button>
+    </div>
+  </div>
+  <div class="strip" tabindex="0" role="region" aria-label="The day in photographs, morning to night. Scrolls sideways." data-strip>
+    <ol>
+      {day.map((s) => (
+        <li id={s.id} style={`--wide:${s.wide};--phone:${s.phone}`}>
+          <Photo name={s.name} alt={s.alt} at={s.at} sizes={s.wide > 0.8 || s.name === 'dsc09904' ? '(max-width: 760px) 135vw, 62vw' : '(max-width: 760px) 80vw, 32vw'} />
+          <h3 class="h-3">{s.when}</h3>
+          <p>{s.say}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+  <p class="wrap also">There is a badminton court too, a play area for children, and board games for a wet afternoon. A barbecue can be set up for you at extra cost.</p>
+</section>
+
+<style>
+  .day { padding-bottom: clamp(3.5rem, 6vw, 6rem); }
+  .top { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; margin-bottom: clamp(1.75rem, 3vw, 2.75rem); }
+  .go { display: flex; gap: 0.6rem; }
+  .go[hidden] { display: none; }
+  .go .btn { min-width: 7rem; }
+  .go .btn[aria-disabled='true'] { color: #67736b; border-color: var(--line); background: none; cursor: default; transform: none; }
+
+  .strip { --edge: max(var(--gutter), calc((100% - var(--max)) / 2)); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--edge); scrollbar-width: none; cursor: grab; }
+  .strip::-webkit-scrollbar { display: none; }
+  .strip.drag { scroll-snap-type: none; cursor: grabbing; user-select: none; }
+  .strip:focus-visible { outline-offset: -3px; }
+  ol { --h: clamp(24rem, 60svh, 42rem); display: flex; gap: clamp(0.75rem, 1.4vw, 1.4rem); width: max-content; padding-inline: var(--edge); }
+  /* The list is as wide as its photos, so the edge is measured on the window, not on the list. */
+  ol { --edge: max(var(--gutter), calc((100vw - var(--max)) / 2)); }
+  li { width: calc(var(--h) * var(--wide)); scroll-snap-align: start; }
+  li :global(.photo) { height: var(--h); aspect-ratio: auto !important; }
+  li :global(img) { -webkit-user-drag: none; }
+  h3 { margin-top: 1rem; }
+  li p { margin-top: 0.3rem; max-width: 27em; color: var(--ink-2); text-wrap: balance; }
+  .also { margin-top: clamp(2rem, 3.2vw, 3rem); }
+  @media (max-width: 760px) {
+    ol { --h: 25.5rem; }
+    li { width: min(calc(var(--h) * var(--phone)), 84vw); }
+    .top { align-items: start; flex-direction: column; }
+    .go { width: 100%; }
+    .go .btn { flex: 1; }
+  }
+</style>
+
+<script>
+  const strip = document.querySelector<HTMLElement>('[data-strip]')!;
+  const items = [...strip.querySelectorAll<HTMLElement>('li')];
+  const nav = strip.parentElement!.querySelector<HTMLElement>('.go')!;
+  const [back, next] = nav.querySelectorAll('button');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const max = () => strip.scrollWidth - strip.clientWidth;
+  const stops = () => items.map((i) => Math.min(i.offsetLeft - items[0].offsetLeft, max()));
+  const to = (x: number) => strip.scrollTo({ left: x, behavior: calm.matches ? 'auto' : 'smooth' });
+  // While the strip is still moving, the next press counts from where it is going.
+  let goal: number | null = null, rest = 0;
+  const settle = () => { clearTimeout(rest); rest = window.setTimeout(() => { goal = null; }, 200); };
+  const step = (d: number) => {
+    const x = goal ?? strip.scrollLeft, s = stops();
+    to(goal = d > 0 ? s.find((v) => v > x + 8) ?? max() : s.findLast((v) => v < x - 8) ?? 0);
+    settle();
+  };
+  const state = () => {
+    back.setAttribute('aria-disabled', String(strip.scrollLeft < 8));
+    next.setAttribute('aria-disabled', String(strip.scrollLeft > max() - 8));
+  };
+
+  nav.hidden = false;
+  nav.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-go]');
+    if (b) step(Number(b.dataset.go));
+  });
+  strip.addEventListener('keydown', (e) => {
+    const f: Record<string, () => void> = { ArrowRight: () => step(1), ArrowLeft: () => step(-1), Home: () => to(0), End: () => to(max()) };
+    if (f[e.key]) { e.preventDefault(); f[e.key](); }
+  });
+  strip.addEventListener('scroll', () => { state(); settle(); }, { passive: true });
+  addEventListener('resize', state);
+  state();
+
+  // Drag with a mouse. Touch and trackpads scroll by themselves.
+  let from = 0, at = 0, held = false;
+  strip.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button) return;
+    held = true; goal = null; from = e.clientX; at = strip.scrollLeft;
+  });
+  addEventListener('pointermove', (e) => {
+    if (!held) return;
+    if (Math.abs(e.clientX - from) > 4) strip.classList.add('drag');
+    if (strip.classList.contains('drag')) strip.scrollLeft = at - (e.clientX - from);
+  });
+  const drop = () => {
+    if (!held) return;
+    held = false;
+    if (!strip.classList.contains('drag')) return;
+    const x = strip.scrollLeft, went = x - at;
+    const s = stops();
+    // A clear pull goes on to the next photo; a small one settles back.
+    const near = Math.abs(went) < 60 ? at : went > 0 ? s.find((v) => v >= x) ?? max() : s.findLast((v) => v <= x) ?? 0;
+    to(near);
+    setTimeout(() => strip.classList.remove('drag'), calm.matches ? 0 : 450);
+  };
+  addEventListener('pointerup', drop);
+  addEventListener('pointercancel', drop);
+</script>

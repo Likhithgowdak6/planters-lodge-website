@@ -1,0 +1,248 @@
+---
+import Photo from '../Photo.astro';
+import { enquireHref } from '../../data/site';
+import type { Collection } from '../../data/stays';
+
+/** One collection: its stays, their photographs and facts.
+ *  Several stays: tabs. One stay: the same panel without the choice.
+ *  Without JavaScript every stay is shown, one after the other. */
+interface Props { collection: Collection; sizes: string }
+const { collection: c, sizes } = Astro.props;
+const many = c.stays.length > 1;
+---
+<section id={c.id} class:list={['col', `col--${c.id}`]} data-collection aria-labelledby={`${c.id}-h`}>
+  <div class="wrap grid">
+    <header class="head" data-rise>
+      <h2 class="h-1" id={`${c.id}-h`}>{c.title}</h2>
+      <p class="lead">{c.lead}</p>
+    </header>
+
+    {many && (
+      <div class="choices" data-tabs aria-label={`Stays in the ${c.title}`}>
+        {c.stays.map((s, i) => (
+          <a href={`#${s.id}`} id={`tab-${s.id}`} data-tab={s.id} class:list={[{ on: i === 0 }]}>
+            <span class="name"><span class="long">{s.name}</span><span class="short">{s.short}</span></span>
+            <span class="guests">{s.guests} guests</span>
+          </a>
+        ))}
+      </div>
+    )}
+
+    {c.stays.map((s, i) => (
+      <article id={s.id} class:list={['stay', { on: i === 0, seen: i === 0 }]} data-stay aria-labelledby={many ? `tab-${s.id}` : `${s.id}-n`}>
+        <div class="show">
+          <div class="frames">
+            {s.photos.map((p, n) => (
+              <figure class:list={[{ on: n === 0 }]} data-frame>
+                <Photo name={p.name} alt={p.alt} sizes={sizes} at={p.at} />
+                <figcaption class="small quiet">{p.caption}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div class="thumbs" role="group" aria-label={`Photos: ${s.name}`}>
+            {s.photos.map((p, n) => (
+              <button type="button" data-thumb aria-pressed={n === 0 ? 'true' : 'false'} aria-label={p.alt}>
+                <Photo name={p.name} alt="" sizes="110px" at={p.at} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="tell">
+          <h3 id={`${s.id}-n`} class:list={['h-2', { dup: many }]}>{s.name}</h3>
+          <p class="says">{s.says}</p>
+          <dl>
+            {s.facts.map(([t, v]) => <div><dt>{t}</dt><dd>{v}</dd></div>)}
+          </dl>
+          <a class="btn" href={enquireHref(s.name)} data-enquire={s.name}>Ask about {s.name.replace(/^The /, 'the ')}</a>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .col { padding-block: var(--section); background: var(--tint); }
+  .col--cocoa { --own: var(--pod); --tint: var(--white); }
+  .col--coffee { --own: var(--roast); --tint: var(--mist); }
+  .head h2 { color: var(--own); font-size: clamp(2.4rem, 4vw, 3.9rem); }
+  .head .lead { margin-top: 1rem; max-width: 26em; }
+  .quiet { color: var(--ink); }
+
+  /* Choices: large words, not boxes. */
+  .choices { display: flex; flex-direction: column; }
+  .choices a {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+    padding: 0.55rem 0 0.6rem; text-decoration: none; color: var(--ink);
+    border-bottom: 1px solid color-mix(in srgb, var(--own) 28%, transparent);
+    transition: color var(--fast), box-shadow var(--fast);
+  }
+  .choices .name { font: 400 clamp(1.5rem, 1rem + 1.35vw, 2.25rem) / 1.12 var(--display); letter-spacing: -0.015em; }
+  .choices .short { display: none; }
+  .choices .guests { white-space: nowrap; }
+  .choices a:hover { color: var(--own); box-shadow: inset 0 -1px 0 var(--own); }
+  :global(.js) .choices a.on { color: var(--own); box-shadow: inset 0 -3px 0 var(--own); }
+  :global(.js) .choices a.on .name { font-style: italic; }
+  :global(.js) .choices a.on .guests { font-weight: 700; }
+
+  .stay { scroll-margin-top: calc(var(--header) + 1.5rem); }
+  .says { font-size: var(--t-lead); line-height: 1.42; max-width: 26em; }
+  dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.75rem; margin-block: 1.5rem 1.9rem; }
+  dt { font-size: var(--t-small); color: var(--own); }
+  dd { font-weight: 500; line-height: 1.35; }
+
+  figure :global(.photo) { aspect-ratio: var(--shape) !important; }
+  figcaption { margin-top: 0.6rem; line-height: 1.3; }
+  .thumbs { display: none; }
+  .frames { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+
+  /* With JavaScript: one stay, one photograph at a time, all laid in the same place. */
+  :global(.js) .frames { gap: 0; grid-template-columns: minmax(0, 1fr); }
+  :global(.js) .frames figure { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity var(--mid) linear, visibility 0s var(--mid); }
+  :global(.js) .frames figure.on { opacity: 1; visibility: inherit; transition: opacity var(--mid) linear; }
+  :global(.js) [data-collection]:not(.warm) figure:not(.on) { display: none; }
+  :global(.js) .thumbs { display: flex; gap: 0.6rem; margin-top: 0.9rem; }
+  .thumbs button { padding: 0; border: 0; background: none; flex: 0 1 clamp(4rem, 6.4vw, 5.75rem); min-width: 0; position: relative; }
+  .thumbs :global(.photo) { aspect-ratio: 1 !important; }
+  .thumbs button::after { content: ''; position: absolute; inset: auto 0 -8px; height: 3px; background: var(--own); transform: scaleX(0); transition: transform var(--fast) var(--ease); }
+  .thumbs button:hover::after { transform: scaleX(0.35); }
+  .thumbs button[aria-pressed='true']::after { transform: none; }
+
+  /* Words change at once; the photograph (.seen) changes only when the new one is ready. */
+  :global(.js) [data-tabs] ~ .stay { pointer-events: none; }
+  :global(.js) [data-tabs] ~ .stay :is(.tell, .show) { opacity: 0; visibility: hidden; transition: opacity var(--mid) linear, visibility 0s var(--mid); }
+  :global(.js) [data-tabs] ~ .stay .tell { transition-duration: var(--fast), 0s; transition-delay: 0s; }
+  :global(.js) [data-tabs] ~ .stay.on .tell, :global(.js) [data-tabs] ~ .stay.seen .show { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity var(--mid) linear; }
+  :global(.js) [data-tabs] ~ .stay .dup { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .stay + .stay { margin-top: 3.5rem; }
+  :global(.js) .stay + .stay { margin-top: 0; }
+
+  /* Wide screens */
+  @media (min-width: 961px) {
+    .grid { display: grid; column-gap: clamp(2.5rem, 5vw, 5.5rem); }
+
+    /* Cocoa: a wide photograph from the left edge, words on the right. */
+    .col--cocoa { --shape: 3 / 2; }
+    .col--cocoa .grid { grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .col--cocoa .head { grid-area: 1 / 2; margin-bottom: 2.25rem; }
+    .col--cocoa .stay { grid-area: 1 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; }
+    .col--cocoa .show { grid-area: 1 / 1 / -1 / 2; margin-left: calc(-1 * max(var(--gutter), (100vw - var(--max)) / 2)); position: relative; }
+    .col--cocoa .tell { grid-area: 2 / 2; }
+    .col--cocoa .tell h3 { margin-bottom: 0.9rem; }
+    .col--cocoa .thumbs, .col--cocoa figcaption { padding-left: max(var(--gutter), (100vw - var(--max)) / 2); }
+
+    /* Coffee: choices on the left, a tall photograph to the right edge. */
+    .col--coffee { --shape: 6 / 7; }
+    .col--coffee .grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); grid-template-rows: auto auto 1fr; }
+    .col--coffee .head { grid-area: 1 / 1; }
+    .col--coffee .choices { grid-area: 2 / 1; margin-block: 2rem 1.75rem; position: relative; z-index: 1; }
+    .col--coffee .stay { grid-area: auto / 1 / auto / -1; }
+    :global(.js) .col--coffee .stay { grid-area: 1 / 1 / -1 / -1; display: grid; grid-template: subgrid / subgrid; }
+    :global(.js) .col--coffee .show { grid-area: 1 / 2 / -1 / 3; margin-right: calc(-1 * max(var(--gutter), (100vw - var(--max)) / 2)); }
+    :global(.js) .col--coffee .tell { grid-area: 3 / 1; }
+  }
+
+  /* Phones and tablets: heading, choices, photograph, words. */
+  @media (max-width: 960px) {
+    .col { --shape: 4 / 3; }
+    .head .lead { max-width: 22em; }
+    .col--coffee { --shape: 1; }
+    :global(.js) [data-tabs] ~ .stay { grid-area: stay; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+    :global(.js) .grid:has([data-tabs]) { grid-template-areas: 'head' 'tabs' 'stay'; }
+    .show { margin: 1.75rem calc(-1 * var(--gutter)) 0; }
+    .show figcaption { padding-inline: var(--gutter); }
+    :global(.js) .thumbs { padding: 0 var(--gutter) 0.5rem; }
+    .tell { margin-top: 1.5rem; }
+    .tell h3 { margin-bottom: 0.7rem; }
+    :global(.js) [data-tabs] ~ .stay .dup { position: static; width: auto; height: auto; clip-path: none; }
+    .choices { flex-flow: row wrap; gap: 0 1.35rem; margin-top: 1.25rem; }
+    .choices a { min-height: 44px; border: 0; padding: 0.5rem 0; }
+    .choices .guests, .choices .long { display: none; }
+    .choices .short { display: inline; }
+    .thumbs :global(.photo) { min-height: 44px; }
+  }
+  /* Phones: room for the coffee sprig that hangs over this line. */
+  @media (max-width: 620px) {
+    .col--cocoa { padding-bottom: calc(var(--section) + 4.25rem); }
+    .col--coffee { padding-top: calc(var(--section) + 3.5rem); }
+  }
+  @media (max-width: 420px) { dl { gap: 0.9rem 1.25rem; } .btn { width: 100%; } }
+</style>
+
+<script>
+  /** The old photograph stays until the new one has loaded and decoded. */
+  const ready = async (img: HTMLImageElement | null) => {
+    if (!img) return;
+    img.loading = 'eager';
+    await img.decode().catch(() => {});
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-collection]').forEach((root) => {
+    // Pictures behind the first one load only when someone reaches for the choices.
+    const warm = () => root.classList.add('warm');
+    ['pointerover', 'focusin', 'touchstart'].forEach((t) => root.addEventListener(t, warm, { once: true, passive: true }));
+
+    root.querySelectorAll<HTMLElement>('[data-stay]').forEach((stay) => {
+      const frames = [...stay.querySelectorAll<HTMLElement>('[data-frame]')];
+      const thumbs = [...stay.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
+      let turn = 0;
+      thumbs.forEach((b, n) => b.addEventListener('click', async () => {
+        warm();
+        const mine = ++turn;
+        thumbs.forEach((x, k) => x.setAttribute('aria-pressed', String(k === n)));
+        await ready(frames[n].querySelector('img'));
+        if (mine === turn) frames.forEach((f, k) => f.classList.toggle('on', k === n));
+      }));
+    });
+
+    const list = root.querySelector<HTMLElement>('[data-tabs]');
+    if (!list) return;
+    const tabs = [...list.querySelectorAll<HTMLAnchorElement>('[data-tab]')];
+    const panels = tabs.map((t) => document.getElementById(t.dataset.tab!)!);
+    list.setAttribute('role', 'tablist');
+    const wide = matchMedia('(min-width: 961px)');
+    const turnList = () => list.setAttribute('aria-orientation', wide.matches ? 'vertical' : 'horizontal');
+    wide.addEventListener('change', turnList);
+    turnList();
+    tabs.forEach((t, i) => {
+      t.setAttribute('role', 'tab');
+      t.setAttribute('aria-controls', t.dataset.tab!);
+      panels[i].setAttribute('role', 'tabpanel');
+    });
+    let turn = 0;
+    const choose = async (i: number, focus = false) => {
+      const mine = ++turn;
+      tabs.forEach((t, k) => {
+        t.classList.toggle('on', k === i);
+        t.setAttribute('aria-selected', String(k === i));
+        t.tabIndex = k === i ? 0 : -1;
+      });
+      if (focus) tabs[i].focus();
+      panels.forEach((p, k) => p.classList.toggle('on', k === i));
+      if (panels[i].classList.contains('seen')) return;
+      warm();
+      await ready(panels[i].querySelector<HTMLImageElement>('figure.on img'));
+      if (mine === turn) panels.forEach((p, k) => p.classList.toggle('seen', k === i));
+    };
+    tabs.forEach((t, i) => t.addEventListener('click', (e) => { e.preventDefault(); choose(i); }));
+    list.addEventListener('keydown', (e) => {
+      const at = tabs.indexOf(document.activeElement as HTMLAnchorElement);
+      const last = tabs.length - 1;
+      const to = { ArrowDown: at + 1, ArrowRight: at + 1, ArrowUp: at - 1, ArrowLeft: at - 1, Home: 0, End: last }[e.key];
+      if (e.key === ' ') { e.preventDefault(); choose(at); }
+      if (to === undefined || at < 0) return;
+      e.preventDefault();
+      choose(to < 0 ? last : to > last ? 0 : to, true);
+    });
+    const fromHash = () => {
+      const i = panels.findIndex((p) => `#${p.id}` === location.hash);
+      if (i < 0) return false;
+      choose(i);
+      root.scrollIntoView();
+      return true;
+    };
+    addEventListener('hashchange', fromHash);
+    if (!fromHash()) choose(0);
+  });
+</script>

@@ -1,0 +1,14 @@
+---
+/* Words and numbers from _source/FACTS.md: Airbnb, read 30 December 2026. */
+---
+<section class="wrap guest" aria-label="From a guest">
+  <blockquote class="display h-2"><p>“…it truly felt like a home away from home”</p></blockquote>
+  <p class="quiet">Chetan, on Airbnb, December 2026<br />5.0 on Airbnb, 19 reviews</p>
+</section>
+
+<style>
+  .guest { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: clamp(1rem, 2vw, 2rem); align-items: end; padding-bottom: clamp(2.75rem, 3.4vw, 3.4rem); }
+  blockquote { grid-column: 1 / 9; }
+  .guest > p { grid-column: 9 / -1; }
+  @media (max-width: 760px) { .guest { display: grid; grid-template-columns: 1fr; gap: 1rem; } blockquote, .guest > p { grid-column: 1; } }
+</style>

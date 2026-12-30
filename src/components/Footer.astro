@@ -1,0 +1,46 @@
+---
+import '@fontsource/noto-serif-malayalam/malayalam-400.css';
+import Logo from './Logo.astro';
+import { nav, site, enquireHref, waLink } from '../data/site';
+---
+<footer class="on-dark">
+  <div class="wrap grid">
+    <div class="ask">
+      <h2 class="h-1">Tell us your dates</h2>
+      <p class="lead quiet">Send them on WhatsApp and we will write back with what is free and what it costs.</p>
+      <a class="btn btn--light" href={enquireHref()} data-enquire>Plan your stay</a>
+    </div>
+    <div class="who">
+      <Logo class="logo" />
+      <p class="quiet"><span lang="ml" class="mal">വയനാട്</span></p>
+    </div>
+    <nav aria-label="Footer">
+      {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      <slot name="links" />
+    </nav>
+    <address>
+      <a href={`tel:${site.tel}`}>{site.phone}</a>
+      <a href={waLink('Hello Planters Lodge.')} target="_blank" rel="noopener">WhatsApp</a>
+    </address>
+  </div>
+</footer>
+
+<style>
+  footer { padding-block: clamp(3.5rem, 6vw, 5.5rem) 1.5rem; }
+  .grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2.5rem, 4vw, 3.75rem) var(--gutter); align-items: end; }
+  .ask { display: grid; gap: 1.2rem; justify-items: start; }
+  .who { justify-self: end; text-align: center; }
+  .who :global(.logo) { width: clamp(13rem, 20vw, 17rem); }
+  .mal { font: 400 1.25rem/1.6 var(--mal); }
+  nav, address { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; font-style: normal; padding-top: 1.25rem; border-top: 1px solid var(--line-dark); align-self: stretch; }
+  address { justify-content: flex-end; }
+  nav a, address a { text-decoration: none; padding: 0.6rem 0; }
+  nav a:hover, address a:hover { text-decoration: underline; }
+  @media (max-width: 760px) {
+    footer { padding-bottom: 2.5rem; }
+    .grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .who { justify-self: start; }
+    address { justify-content: flex-start; }
+    .grid nav { margin-bottom: -2.5rem; }
+  }
+</style>

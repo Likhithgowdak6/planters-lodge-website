@@ -1,0 +1,87 @@
+---
+import { withBase } from '../data/paths';
+import Logo from './Logo.astro';
+import { nav, enquireHref, site } from '../data/site';
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+---
+<header class="on-dark top" data-top>
+  <div class="wrap row">
+    <a class="home" href={withBase('/')} aria-label="The Planters Lodge, home"><Logo layout="line" /></a>
+    <nav class="links" aria-label="Pages">
+      {nav.map((n) => <a href={n.href} aria-current={here === (n.href.replace(/\/$/, '') || '/') ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <a class="btn btn--light plan" href={enquireHref()} data-enquire>Plan your stay</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="sheet">Menu</button>
+  </div>
+  <div class="eave" aria-hidden="true"></div>
+</header>
+
+<dialog id="sheet" class="on-dark sheet" aria-label="Menu">
+  <div class="wrap row"><Logo layout="line" /><button class="menu close" type="button">Close</button></div>
+  <nav class="wrap big" aria-label="Pages">
+    {nav.map((n) => <a class="display" href={n.href} aria-current={here === (n.href.replace(/\/$/, '') || '/') ? 'page' : undefined}>{n.label}</a>)}
+  </nav>
+  <div class="wrap foot">
+    <a class="btn btn--light" href={enquireHref()} data-enquire>Plan your stay</a>
+    <a href={`tel:${site.tel}`}>Call {site.phone}</a>
+  </div>
+</dialog>
+
+<style>
+  .top { position: fixed; inset: 0 0 auto; z-index: 50; background: transparent; view-transition-name: top; }
+  .row { display: flex; align-items: center; height: var(--header); gap: clamp(1.2rem, 2.6vw, 2.6rem); }
+  .home { display: flex; align-items: center; min-height: 44px; margin-right: auto; }
+  .home :global(svg) { width: clamp(12.5rem, 21vw, 18rem); height: auto; }
+  .links { display: flex; gap: clamp(1.2rem, 2.6vw, 2.6rem); }
+  .links a { text-decoration: none; font-size: 1.125rem; font-weight: 500; padding: 0.6rem 0; border-bottom: 2px solid transparent; transition: border-color var(--fast); }
+  .links a:hover { border-color: var(--on-dark-2); }
+  .links a[aria-current] { border-color: var(--brass); }
+  .plan { min-height: 2.75rem; padding-block: 0.4rem; }
+  /* The opening photo has its own button, so this one waits until you have left it. */
+  .top.over .plan { opacity: 0; visibility: hidden; }
+  .plan { transition: opacity var(--mid), visibility var(--mid), background-color var(--fast); }
+  .menu { display: none; background: none; border: 0; min-height: 44px; min-width: 44px; padding: 0 0 0 0.75rem; font-weight: 700; font-size: 1.125rem; }
+
+  /* The dark board drops in behind the links once you leave the first photo. */
+  .top::before { content: ''; position: absolute; inset: 0 0 14px; background: var(--canopy); z-index: -1; transform: translateY(calc(-100% - 14px)); transition: transform var(--mid) var(--ease); }
+  .top .eave { transform: translateY(calc(-100% - var(--header))); transition: transform var(--mid) var(--ease); }
+  .top.solid::before, .top.solid .eave { transform: none; }
+
+  .sheet { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; }
+  .sheet[open] { display: flex; flex-direction: column; animation: drop var(--mid) var(--ease); }
+  @keyframes drop { from { transform: translateY(-3%); opacity: 0; } }
+  .sheet :global(svg) { width: 12.5rem; height: auto; margin-right: auto; }
+  .big { display: grid; gap: 0.4rem; margin-block: auto; }
+  .big a { font-size: clamp(2.8rem, 13vw, 4.5rem); text-decoration: none; padding: 0.35rem 0; }
+  .big a[aria-current] { color: #d9b374; }
+  .foot { display: grid; gap: 0.75rem; padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); text-align: center; }
+  .foot a:last-child { padding: 0.7rem; }
+  @media (max-width: 900px) {
+    .links, .plan { display: none; }
+    .menu { display: block; }
+  }
+</style>
+
+<script>
+  const top = document.querySelector<HTMLElement>('[data-top]')!;
+  // Pages can mark where the header should turn solid with data-hero; otherwise after a short scroll.
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  // The board also drops in before the page heading can slide up under the clear header.
+  const words = hero?.querySelector('h1');
+  const set = () => {
+    const past = hero ? hero.getBoundingClientRect().bottom < 120 : scrollY > 40;
+    top.classList.toggle('solid', past || (!!words && words.getBoundingClientRect().top < top.offsetHeight + 56));
+    top.classList.toggle('over', !!hero && !past);
+  };
+  addEventListener('scroll', set, { passive: true });
+  addEventListener('resize', set);
+  set();
+  const sheet = document.querySelector<HTMLDialogElement>('#sheet')!;
+  const open = document.querySelector<HTMLButtonElement>('.menu')!;
+  open.addEventListener('click', () => { sheet.showModal(); open.setAttribute('aria-expanded', 'true'); });
+  sheet.addEventListener('close', () => open.setAttribute('aria-expanded', 'false'));
+  sheet.querySelector('.close')!.addEventListener('click', () => sheet.close());
+  sheet.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => sheet.close()));
+  // Turned to a wide screen, the page links are back in the header, so the menu steps aside.
+  matchMedia('(min-width: 900.02px)').addEventListener('change', (e) => { if (e.matches && sheet.open) sheet.close(); });
+</script>

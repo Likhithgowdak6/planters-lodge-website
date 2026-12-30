@@ -1,0 +1,10 @@
+node_modules
+dist
+.astro
+_source
+shots
+test-results
+playwright-report
+design-2-six-keys/
+k_pid
+.env*

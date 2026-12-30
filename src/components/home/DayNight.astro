@@ -1,0 +1,93 @@
+---
+import Photo from '../Photo.astro';
+---
+<section class="dn on-dark">
+  <div class="wrap head">
+    <h2 class="h-1">Stay until the lamps come on</h2>
+    <p class="quiet" id="dn-hint">Drag from day to night</p>
+  </div>
+  <div class="stage" data-daynight>
+    <Photo class="layer" name="house-day" alt="The tiled bungalow in the morning, sun on the roof and the lawn." sizes="(max-width: 760px) 200vw, 100vw" />
+    <div class="night"><Photo class="layer" name="house-night" alt="The same house after dark, with every door and veranda lit." sizes="(max-width: 760px) 200vw, 100vw" /></div>
+    <input class="range" type="range" min="0" max="100" step="1" value="60" aria-label="Day to night: how much of the picture is day" aria-describedby="dn-hint" />
+    <div class="bar" aria-hidden="true">
+      <span class="grip"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5" /></svg></span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dn { padding-top: clamp(2.75rem, 3.4vw, 3.4rem); }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; padding-bottom: clamp(1.3rem, 1.9vw, 1.8rem); }
+  .stage { --x: 60; position: relative; aspect-ratio: 2.7 / 1; max-height: 74svh; min-height: 24rem; width: 100%; overflow: clip; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+  .stage :global(.layer) { position: absolute; inset: 0; aspect-ratio: auto !important; }
+  .stage :global(.layer img) { object-position: 50% 38%; pointer-events: none; }
+  .night { position: absolute; inset: 0; clip-path: inset(0 0 0 calc(var(--x) * 1%)); }
+  .bar { position: absolute; inset: 0 auto 0 0; width: 100%; transform: translateX(calc(var(--x) * 1%)); pointer-events: none; }
+  .bar::before { content: ''; position: absolute; inset: 0 auto 0 -1px; width: 2px; background: var(--on-dark); }
+  .grip { position: absolute; left: -1.75rem; top: 76%; width: 3.5rem; height: 3.5rem; margin-top: -1.75rem; display: grid; place-items: center; border-radius: 50%; background: var(--on-dark); color: var(--canopy); transition: transform var(--fast) var(--ease); }
+  .stage:hover .grip { transform: scale(1.06); }
+  .stage.held .grip { transform: scale(0.94); }
+  /* Sits where the handle is, so tabbing to it brings the handle on screen. */
+  .range { position: absolute; left: 50%; top: 76%; scroll-margin-block: 8rem; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+  .range:focus-visible ~ .bar .grip { outline: 3px solid var(--on-dark); outline-offset: 5px; }
+  :global(html:not(.js)) .bar, :global(html:not(.js)) #dn-hint { display: none; }
+
+  @media (max-width: 760px) {
+    .stage { aspect-ratio: 8 / 9; min-height: 0; max-height: 78svh; }
+    .stage :global(.layer img) { object-position: 25% 50%; }
+    .grip { top: 80%; }
+  }
+</style>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-daynight]')!;
+  const range = stage.querySelector<HTMLInputElement>('input')!;
+  let raf = 0;
+  const put = (v: number) => {
+    v = Math.min(100, Math.max(0, v));
+    stage.style.setProperty('--x', v.toFixed(2));
+    range.value = String(Math.round(v));
+    range.setAttribute('aria-valuetext', v >= 99.5 ? 'All day' : v <= 0.5 ? 'All night' : `${Math.round(v)} per cent day`);
+  };
+  put(Number(range.value));
+  const stop = () => { cancelAnimationFrame(raf); touched = true; };
+  let touched = false;
+  range.addEventListener('input', () => { stop(); put(Number(range.value)); });
+
+  // Mouse: the line comes to the pointer. Touch: it moves with the finger, so a vertical scroll never nudges it.
+  let from = 0, start = 0, id = -1;
+  const x = () => Number(stage.style.getPropertyValue('--x'));
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    stop();
+    id = e.pointerId;
+    const box = stage.getBoundingClientRect();
+    if (e.pointerType === 'mouse') { put(((e.clientX - box.left) / box.width) * 100); stage.setPointerCapture(id); e.preventDefault(); range.focus({ preventScroll: true, focusVisible: false } as FocusOptions); }
+    from = e.clientX; start = x();
+    stage.classList.add('held');
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (e.pointerId === id) put(start + ((e.clientX - from) / stage.clientWidth) * 100);
+  });
+  const end = (e: PointerEvent) => { if (e.pointerId === id) { id = -1; stage.classList.remove('held'); } };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+
+  // Once, when first seen: the line leans towards night and comes back, to show that it moves.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      if (touched) return;
+      const t0 = performance.now() + 250;
+      const tick = (t: number) => {
+        const k = Math.min(1, Math.max(0, (t - t0) / 1700));
+        put(60 - 9 * Math.sin(Math.PI * (1 - (1 - k) ** 2)));
+        if (k < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.6 });
+    io.observe(stage);
+  }
+</script>

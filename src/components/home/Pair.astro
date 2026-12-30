@@ -1,0 +1,41 @@
+---
+import { withBase } from '../../data/paths';
+import Photo from '../Photo.astro';
+---
+<section class="pair" aria-labelledby="pair-h">
+  <div class="wrap grid">
+    <h2 class="h-1" id="pair-h">Two things that fill the day</h2>
+    <a class="pool" href={withBase('/estate#pool')}>
+      <Photo name="dsc00037" alt="The pool seen through the trees, green water in the shade." ratio="15/8" at="40% 62%" sizes="(max-width: 900px) 100vw, 66vw" />
+      <h3 class="h-2">Swim under the trees</h3>
+      <p>The pool is open from seven in the morning until eleven at night.</p>
+    </a>
+    <a class="table" href={withBase('/estate#table')}>
+      <Photo name="dsc00489" alt="A long table laid for a meal, with patterned plates, a checked runner and wooden chairs." ratio="8/5" at="60% 50%" sizes="(max-width: 900px) 76vw, 31vw" />
+      <h3 class="h-2">Eat at our table</h3>
+      <p>Breakfast is included. Malabar lunch and dinner are extra; tell us a little ahead.</p>
+    </a>
+  </div>
+</section>
+
+<style>
+  .pair { padding-block: clamp(2.75rem, 4vw, 4rem) clamp(2.25rem, 2.6vw, 2.6rem); overflow-x: clip; }
+  .grid { display: grid; grid-template: auto 1fr / repeat(12, 1fr); column-gap: clamp(1rem, 2vw, 2rem); }
+  h2 { grid-area: 1 / 9 / 2 / -1; margin-bottom: clamp(1.5rem, 2.2vw, 2.2rem); }
+  .pool { --out: max(var(--gutter), (100vw - var(--max)) / 2); grid-area: 1 / 1 / -1 / 9; margin-left: calc(-1 * var(--out)); }
+  .pool h3, .pool p { margin-left: var(--out); }
+  .table { grid-area: 2 / 9 / -1 / -1; }
+  a { display: block; text-decoration: none; }
+  a :global(img) { transition: transform var(--slow) var(--ease); }
+  a:hover :global(img) { transform: scale(1.025); }
+  h3 { margin-top: 1.15rem; }
+  a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+  a p { margin-top: 0.35rem; color: var(--ink-2); max-width: 30em; }
+  @media (max-width: 900px) {
+    .grid { display: block; }
+    h2 { margin-bottom: 1.75rem; }
+    .pool { margin-inline: calc(var(--gutter) * -1); }
+    .pool h3, .pool p { margin-inline: var(--gutter); }
+    .table { margin: 3rem 0 0 20vw; }
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+import { withBase } from '../data/paths';
+/**
+ * A small 3D crop to sit between two sections: <Crop3D kind="pod" label="A cocoa pod, opening to show its beans" class="pod" />
+ * Square. Set its width from the parent; the background is transparent, so it can overlap two grounds.
+ * The still picture is always there first; the live one fades in over it when the browser is able.
+ */
+interface Props {
+  kind: 'pod' | 'cherry';
+  /** Says what is seen, for people who cannot see it. */
+  label: string;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { kind, label, class: cls, ...rest } = Astro.props;
+---
+
+<div class:list={['crop3d', cls]} data-crop3d={kind} role="img" aria-label={label} {...rest}>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset={withBase(`/stills/${kind}-open.webp`)} />
+    <img src={withBase(`/stills/${kind}.webp`)} alt="" width="900" height="900" loading="lazy" decoding="async" draggable="false" />
+  </picture>
+  <canvas width="1" height="1" aria-hidden="true"></canvas>
+</div>
+
+<style>
+  .crop3d { position: relative; width: 100%; aspect-ratio: 1; }
+  picture, img, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  img { object-fit: contain; transition: opacity 260ms linear 240ms; }
+  canvas { opacity: 0; transition: opacity 320ms linear; }
+  .crop3d[data-live] { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .crop3d[data-held] { cursor: grabbing; }
+  .crop3d[data-live] canvas { opacity: 1; }
+  .crop3d[data-live] img { opacity: 0; }
+  @media print { canvas { display: none; } .crop3d[data-live] img { opacity: 1; } }
+</style>
+
+<script>
+  import { start } from '../three/live';
+
+  const boxes = [...document.querySelectorAll<HTMLElement>('[data-crop3d]')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let stop: (() => void) | undefined;
+
+  function begin() {
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (stop || !boxes.length || calm.matches || net?.saveData || !('OffscreenCanvas' in window) || !('WebGL2RenderingContext' in window)) return;
+    stop = start(boxes);
+  }
+  function end() { stop?.(); stop = undefined; }
+
+  if (document.readyState === 'complete') begin(); else addEventListener('load', begin, { once: true });
+  calm.addEventListener('change', () => (calm.matches ? end() : begin()));
+  addEventListener('pagehide', end);
+  addEventListener('pageshow', (e) => { if (e.persisted) begin(); });
+</script>

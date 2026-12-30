@@ -1,0 +1,148 @@
+---
+import { site, stayChoices, enquireHref } from '../data/site';
+---
+<div class="bar on-dark" data-bar>
+  <a class="btn btn--light" href={enquireHref()} data-enquire>Plan your stay</a>
+  <a class="btn btn--line" href={`tel:${site.tel}`}>Call</a>
+</div>
+
+<dialog class="panel" id="enquire" aria-labelledby="enq-h">
+  <form novalidate data-wa={site.wa}>
+    <header>
+      <h2 class="h-2" id="enq-h">Plan your stay</h2>
+      <button type="button" class="x" data-close>Close</button>
+    </header>
+    <p class="quiet">Give us your dates. WhatsApp opens with your message written, and you press send. Nothing is booked until we reply.</p>
+    <div class="two">
+      <label>Arrive <input type="date" name="from" required aria-describedby="enq-err" /></label>
+      <label>Leave <input type="date" name="to" required aria-describedby="enq-err" /></label>
+    </div>
+    <p class="err" id="enq-err" role="alert"></p>
+    <div class="two">
+      <div class="count" role="group" aria-label="Adults"><span>Adults</span><button type="button" data-step="-1" aria-label="One adult fewer">−</button><output data-n="adults" aria-live="polite">2</output><button type="button" data-step="1" aria-label="One adult more">+</button></div>
+      <div class="count" role="group" aria-label="Children"><span>Children</span><button type="button" data-step="-1" aria-label="One child fewer">−</button><output data-n="children" aria-live="polite">0</output><button type="button" data-step="1" aria-label="One child more">+</button></div>
+    </div>
+    <label>Where you would like to stay
+      <select name="stay">
+        <option value="">Help me choose</option>
+        {stayChoices.map((s) => <option>{s}</option>)}
+      </select>
+    </label>
+    <label><span>Anything we should know <span class="quiet">(optional)</span></span>
+      <textarea name="note" rows="2" maxlength="400"></textarea>
+    </label>
+    <button class="btn" type="submit">Write it on WhatsApp</button>
+    <p class="small">Rather talk? <a class="link" href={`tel:${site.tel}`}>Call {site.phone}</a></p>
+  </form>
+</dialog>
+
+<style>
+  .panel { position: fixed; inset: 0 0 0 auto; width: min(30rem, 100vw); height: 100dvh; max-height: none; max-width: none; margin: 0; padding: 0; border: 0; background: var(--white); color: var(--ink); overflow-y: auto; }
+  .panel[open] { animation: slide var(--mid) var(--ease); }
+  .panel::backdrop { background: rgb(10 24 17 / 0.62); }
+  @keyframes slide { from { transform: translateX(8%); opacity: 0; } }
+  form { display: grid; gap: 1.25rem; padding: clamp(1.25rem, 4vw, 2.5rem); min-height: 100%; align-content: start; }
+  form header { display: flex; justify-content: space-between; align-items: center; }
+  .x { background: none; border: 0; font-weight: 700; min-height: 44px; min-width: 44px; padding: 0 0 0 1rem; }
+  .x:hover { text-decoration: underline; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  @media (max-width: 359px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  label { display: grid; gap: 0.35rem; font-weight: 500; }
+  input, select, textarea { width: 100%; min-width: 0; min-height: 3.1rem; padding: 0.6rem 0.75rem; background: var(--white); border: 1px solid #7d8a81; border-radius: var(--radius); font-size: 1.0625rem; font-weight: 400; }
+  [aria-invalid='true'] { border: 2px solid #a3201d; }
+  .err { color: #a3201d; font-weight: 700; margin-block: -0.5rem; }
+  .err:empty { display: none; }
+  .count { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; border: 1px solid #7d8a81; border-radius: var(--radius); text-align: center; position: relative; margin-top: 1.95rem; }
+  .count span { position: absolute; top: -2rem; left: 0; font-weight: 500; }
+  .count button { height: 3rem; border: 0; background: none; font-size: 1.4rem; }
+  .count button:hover { background: var(--mist); }
+  .count button:disabled { color: #a9b3ac; cursor: default; background: none; }
+  output { font-weight: 700; }
+
+  /* Phones: the button stays within reach once the first screen has passed. */
+  .bar { display: none; }
+  @media (max-width: 760px) {
+    .bar { position: fixed; inset: auto 0 0; z-index: 40; display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; padding: 0.6rem var(--gutter) max(0.6rem, env(safe-area-inset-bottom)); transform: translateY(110%); visibility: hidden; transition: transform var(--mid) var(--ease), visibility var(--mid); }
+    .bar.show { transform: none; visibility: visible; }
+    .bar .btn { min-height: 2.9rem; }
+  }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('#enquire')!;
+  const form = dlg.querySelector('form')!;
+  const from = form.elements.namedItem('from') as HTMLInputElement;
+  const to = form.elements.namedItem('to') as HTMLInputElement;
+  const stay = form.elements.namedItem('stay') as HTMLSelectElement;
+  const note = form.elements.namedItem('note') as HTMLTextAreaElement;
+  const err = form.querySelector<HTMLElement>('.err')!;
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const after = (s: string, n: number) => { const d = new Date(`${s}T12:00`); d.setDate(d.getDate() + n); return iso(d); };
+
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-enquire]');
+    if (!b || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    const want = b.dataset.enquire;
+    if (want) stay.value = [...stay.options].some((o) => o.value === want) ? want : '';
+    from.min = iso(new Date());
+    to.min = after(from.value || from.min, 1);
+    if (!dlg.open) dlg.showModal();
+  });
+  dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+  // Only a press that starts and ends outside the panel closes it, so selecting text never does.
+  let outside = false;
+  dlg.addEventListener('pointerdown', (e) => { outside = e.target === dlg; });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg && outside) dlg.close(); });
+
+  const clear = () => { err.textContent = ''; [from, to].forEach((i) => i.removeAttribute('aria-invalid')); };
+  from.addEventListener('change', () => {
+    clear();
+    if (!from.value) return;
+    to.min = after(from.value, 1);
+    if (to.value && to.value <= from.value) to.value = to.min;
+  });
+  to.addEventListener('change', clear);
+
+  form.querySelectorAll<HTMLElement>('.count').forEach((c) => {
+    const out = c.querySelector('output')!;
+    const min = out.dataset.n === 'adults' ? 1 : 0;
+    const [less, more] = [...c.querySelectorAll('button')];
+    const show = (n: number) => { out.value = String(n); less.disabled = n <= min; more.disabled = n >= 40; };
+    c.addEventListener('click', (e) => {
+      const s = (e.target as HTMLElement).dataset.step;
+      if (s) show(Number(out.value) + Number(s));
+    });
+    show(Number(out.value));
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    clear();
+    const fail = (i: HTMLInputElement, m: string) => { i.setAttribute('aria-invalid', 'true'); err.textContent = m; i.focus(); };
+    if (!from.value) return fail(from, 'Choose the day you arrive.');
+    if (from.value < iso(new Date())) return fail(from, 'That day has passed. Choose today or later.');
+    if (!to.value) return fail(to, 'Choose the day you leave.');
+    if (to.value <= from.value) return fail(to, 'The day you leave must be after the day you arrive.');
+    const day = (s: string) => new Date(`${s}T12:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
+    const nights = Math.round((+new Date(`${to.value}T12:00`) - +new Date(`${from.value}T12:00`)) / 864e5);
+    const n = (k: string) => Number(form.querySelector<HTMLOutputElement>(`[data-n=${k}]`)!.value);
+    const kids = n('children');
+    const lines = [
+      'Hello Planters Lodge, I would like to stay with you.',
+      `Arrive: ${day(from.value)}`,
+      `Leave: ${day(to.value)} (${nights} ${nights === 1 ? 'night' : 'nights'})`,
+      `Guests: ${n('adults')} ${n('adults') === 1 ? 'adult' : 'adults'}${kids ? `, ${kids} ${kids === 1 ? 'child' : 'children'}` : ''}`,
+      stay.value ? `Stay: ${stay.value}` : 'Stay: please help me choose',
+    ];
+    if (note.value.trim()) lines.push(`Note: ${note.value.trim()}`);
+    window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+  });
+
+  const bar = document.querySelector('[data-bar]')!;
+  // Away while the first photo or the footer shows, since both have the same button.
+  const foot = document.querySelector('body > footer')!;
+  const tick = () => bar.classList.toggle('show', scrollY > innerHeight * 0.7 && foot.getBoundingClientRect().top > innerHeight - 40);
+  addEventListener('scroll', tick, { passive: true });
+  tick();
+</script>
